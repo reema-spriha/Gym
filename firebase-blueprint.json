@@ -1,0 +1,124 @@
+{
+  "entities": {
+    "User": {
+      "title": "User",
+      "description": "Authenticated gym operator account with RBAC role.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "maxLength": 100 },
+        "email": { "type": "string", "format": "email", "maxLength": 160 },
+        "role": { "type": "string", "enum": ["admin", "receptionist", "trainer"] },
+        "phone": { "type": "string", "maxLength": 24 },
+        "active": { "type": "boolean" }
+      },
+      "required": ["name", "email", "role", "active"]
+    },
+    "Member": {
+      "title": "Member",
+      "description": "Gym member record with subscription state and fee balance.",
+      "type": "object",
+      "properties": {
+        "memberCode": { "type": "string", "maxLength": 32 },
+        "fullName": { "type": "string", "maxLength": 120 },
+        "phone": { "type": "string", "maxLength": 24 },
+        "email": { "type": "string", "format": "email", "maxLength": 160 },
+        "gender": { "type": "string", "enum": ["Male", "Female", "Other"] },
+        "dateOfBirth": { "type": "string", "format": "date" },
+        "address": { "type": "string", "maxLength": 400 },
+        "joiningDate": { "type": "string", "format": "date" },
+        "emergencyContact": { "type": "string", "maxLength": 24 },
+        "planId": { "type": "string", "maxLength": 128 },
+        "membershipStartDate": { "type": "string", "format": "date" },
+        "membershipExpiryDate": { "type": "string", "format": "date" },
+        "status": { "type": "string", "enum": ["active", "expired", "inactive"] }
+      },
+      "required": ["memberCode", "fullName", "phone", "email", "planId", "membershipStartDate", "membershipExpiryDate", "status"]
+    },
+    "MembershipPlan": {
+      "title": "MembershipPlan",
+      "description": "Configurable subscription plan tier.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "maxLength": 80 },
+        "durationDays": { "type": "integer" },
+        "price": { "type": "number" },
+        "description": { "type": "string", "maxLength": 500 },
+        "status": { "type": "string", "enum": ["active", "inactive"] }
+      },
+      "required": ["name", "durationDays", "price", "status"]
+    },
+    "Attendance": {
+      "title": "Attendance",
+      "description": "Daily member check-in and check-out record.",
+      "type": "object",
+      "properties": {
+        "memberId": { "type": "string", "maxLength": 128 },
+        "date": { "type": "string", "format": "date" },
+        "checkInTime": { "type": "string", "maxLength": 10 },
+        "checkOutTime": { "type": "string", "maxLength": 10 }
+      },
+      "required": ["memberId", "date", "checkInTime"]
+    },
+    "Payment": {
+      "title": "Payment",
+      "description": "Recorded membership payment and receipt reference.",
+      "type": "object",
+      "properties": {
+        "receiptNo": { "type": "string", "maxLength": 64 },
+        "memberId": { "type": "string", "maxLength": 128 },
+        "amountPaid": { "type": "number" },
+        "method": { "type": "string", "enum": ["Cash", "UPI", "Card", "Bank Transfer"] },
+        "paymentDate": { "type": "string", "format": "date" },
+        "status": { "type": "string", "enum": ["paid", "partial", "pending"] }
+      },
+      "required": ["receiptNo", "memberId", "amountPaid", "method", "paymentDate", "status"]
+    },
+    "Expense": {
+      "title": "Expense",
+      "description": "Gym operating expense log.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "maxLength": 120 },
+        "category": { "type": "string", "enum": ["Rent", "Electricity", "Equipment", "Maintenance", "Staff Salary", "Cleaning", "Other Expenses"] },
+        "amount": { "type": "number" },
+        "date": { "type": "string", "format": "date" }
+      },
+      "required": ["title", "category", "amount", "date"]
+    },
+    "Staff": {
+      "title": "Staff",
+      "description": "Staff and trainer record with salary and shift data.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "maxLength": 120 },
+        "email": { "type": "string", "format": "email" },
+        "phone": { "type": "string", "maxLength": 24 },
+        "role": { "type": "string", "enum": ["admin", "receptionist", "trainer"] },
+        "salary": { "type": "number" }
+      },
+      "required": ["name", "email", "phone", "role", "salary"]
+    },
+    "GymSettings": {
+      "title": "GymSettings",
+      "description": "Club branding and configuration singleton.",
+      "type": "object",
+      "properties": {
+        "gymName": { "type": "string", "maxLength": 100 },
+        "currency": { "type": "string", "maxLength": 8 }
+      },
+      "required": ["gymName", "currency"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": { "schema": { "$ref": "#/entities/User" }, "description": "User accounts and roles." },
+    "/members/{memberId}": { "schema": { "$ref": "#/entities/Member" }, "description": "Registered gym members." },
+    "/membershipPlans/{planId}": { "schema": { "$ref": "#/entities/MembershipPlan" }, "description": "Membership plans." },
+    "/memberships/{membershipId}": { "schema": { "$ref": "#/entities/Member" }, "description": "Membership history records." },
+    "/attendance/{attendanceId}": { "schema": { "$ref": "#/entities/Attendance" }, "description": "Daily member attendance logs." },
+    "/payments/{paymentId}": { "schema": { "$ref": "#/entities/Payment" }, "description": "Payment receipts and balances." },
+    "/expenses/{expenseId}": { "schema": { "$ref": "#/entities/Expense" }, "description": "Operating expense records." },
+    "/staff/{staffId}": { "schema": { "$ref": "#/entities/Staff" }, "description": "Staff and trainer profiles." },
+    "/notifications/{notificationId}": { "schema": { "$ref": "#/entities/Member" }, "description": "System alerts and reminders." },
+    "/gymSettings/{settingsId}": { "schema": { "$ref": "#/entities/GymSettings" }, "description": "Gym configuration." }
+  }
+}

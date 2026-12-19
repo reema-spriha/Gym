@@ -1,0 +1,6 @@
+{
+  "name": "REEMA GYM",
+  "description": "REEMA GYM — Complete Gym Management System built for Android APK (Capacitor) and responsive web with member, plan, attendance, payment, expense, staff, trainer, and financial reporting workflows.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

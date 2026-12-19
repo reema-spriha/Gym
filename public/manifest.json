@@ -1,0 +1,18 @@
+{
+  "name": "REEMA GYM",
+  "short_name": "REEMA GYM",
+  "description": "Gym Management System for members, plans, attendance, payments, expenses, staff, trainers, and reports.",
+  "start_url": "/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#0B0B0D",
+  "theme_color": "#0B0B0D",
+  "icons": [
+    {
+      "src": "/src/assets/images/reema_gym_logo.jpg",
+      "sizes": "512x512",
+      "type": "image/jpeg",
+      "purpose": "any maskable"
+    }
+  ]
+}

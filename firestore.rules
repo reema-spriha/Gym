@@ -1,0 +1,98 @@
+rules_version = '2';
+
+// Reference Firestore Security Rules for REEMA GYM.
+// NOTE: Firebase is not currently provisioned in this build (localStorage mode).
+// Review and test these rules thoroughly before deploying to a live Firebase project.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default deny
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null && request.auth.token.email_verified == true;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function userDoc() {
+      return get(/databases/$(database)/documents/users/$(request.auth.uid)).data;
+    }
+
+    function hasRole(roles) {
+      return isSignedIn()
+        && exists(/databases/$(database)/documents/users/$(request.auth.uid))
+        && userDoc().active == true
+        && userDoc().role in roles;
+    }
+
+    function isAdmin() {
+      return hasRole(['admin']);
+    }
+
+    function isFrontDeskOrAdmin() {
+      return hasRole(['admin', 'receptionist']);
+    }
+
+    function isStaff() {
+      return hasRole(['admin', 'receptionist', 'trainer']);
+    }
+
+    match /users/{userId} {
+      allow get: if isValidId(userId) && (request.auth.uid == userId || isAdmin());
+      allow list: if isAdmin();
+      allow create, update, delete: if isValidId(userId) && isAdmin();
+    }
+
+    match /members/{memberId} {
+      allow get, list: if isStaff();
+      allow create, update: if isValidId(memberId) && isFrontDeskOrAdmin();
+      allow delete: if isValidId(memberId) && isAdmin();
+    }
+
+    match /membershipPlans/{planId} {
+      allow get, list: if isStaff();
+      allow create, update, delete: if isValidId(planId) && isAdmin();
+    }
+
+    match /memberships/{membershipId} {
+      allow get, list: if isStaff();
+      allow create, update: if isValidId(membershipId) && isFrontDeskOrAdmin();
+      allow delete: if isValidId(membershipId) && isAdmin();
+    }
+
+    match /attendance/{attendanceId} {
+      allow get, list: if isStaff();
+      allow create, update: if isValidId(attendanceId) && isStaff();
+      allow delete: if isValidId(attendanceId) && isFrontDeskOrAdmin();
+    }
+
+    match /payments/{paymentId} {
+      allow get, list: if isFrontDeskOrAdmin();
+      allow create: if isValidId(paymentId) && isFrontDeskOrAdmin();
+      allow update, delete: if isValidId(paymentId) && isAdmin();
+    }
+
+    match /expenses/{expenseId} {
+      allow get, list, create, update, delete: if isValidId(expenseId) && isAdmin();
+    }
+
+    match /staff/{staffId} {
+      allow get, list: if isStaff();
+      allow create, update, delete: if isValidId(staffId) && isAdmin();
+    }
+
+    match /notifications/{notificationId} {
+      allow get, list, update: if isStaff();
+      allow create, delete: if isValidId(notificationId) && isFrontDeskOrAdmin();
+    }
+
+    match /gymSettings/{settingsId} {
+      allow get: if isValidId(settingsId) && isStaff();
+      allow create, update, delete: if isValidId(settingsId) && isAdmin();
+    }
+  }
+}
